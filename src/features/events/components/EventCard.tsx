@@ -1,0 +1,81 @@
+import { CalendarDays, Clock, MapPin, Pencil, Users } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import type { EventStatus, ManagedEvent } from '../types/managedEvent'
+import { CATEGORY_ICONS } from '../utils/categoryIcons'
+import { CATEGORY_LABELS } from '../utils/eventCategories'
+import { formatEventDate, formatTimeRange } from '../utils/eventFormat'
+import { EventStatusBadge } from './EventStatusBadge'
+
+interface EventCardProps {
+  event: ManagedEvent
+  status: EventStatus
+}
+
+const linkFocus =
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2'
+
+export function EventCard({ event, status }: EventCardProps) {
+  const CategoryIcon = CATEGORY_ICONS[event.category]
+
+  return (
+    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white">
+      <div className="relative aspect-video bg-slate-100">
+        {event.coverImage ? (
+          // Decorative: the title next to it already names the event.
+          <img src={event.coverImage} alt="" loading="lazy" className="h-full w-full object-cover" />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center text-slate-400">
+            <CategoryIcon className="h-10 w-10" aria-hidden="true" />
+          </div>
+        )}
+        <div className="absolute left-3 top-3">
+          <EventStatusBadge status={status} />
+        </div>
+      </div>
+
+      <div className="flex flex-1 flex-col p-5">
+        <p className="text-sm font-medium text-slate-500">{CATEGORY_LABELS[event.category]}</p>
+        <h3 className="mt-1 text-lg font-semibold text-slate-900">
+          <Link to={`/my-events/${event.id}`} className={`rounded hover:underline ${linkFocus}`}>
+            {event.title}
+          </Link>
+        </h3>
+
+        <ul className="mt-4 space-y-2 text-sm text-slate-600">
+          <li className="flex items-center gap-2">
+            <CalendarDays className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+            <span>{formatEventDate(event.date)}</span>
+          </li>
+          <li className="flex items-center gap-2">
+            <Clock className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+            <span>{formatTimeRange(event.startTime, event.endTime)}</span>
+          </li>
+          <li className="flex min-w-0 items-center gap-2">
+            <MapPin className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+            <span className="truncate">{event.location}</span>
+          </li>
+          <li className="flex items-center gap-2">
+            <Users className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+            <span>Up to {event.maxGuests.toLocaleString('en-US')} guests</span>
+          </li>
+        </ul>
+
+        <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-4 mt-5">
+          <Link
+            to={`/my-events/${event.id}`}
+            className={`rounded text-sm font-medium text-slate-900 hover:underline ${linkFocus}`}
+          >
+            View details
+          </Link>
+          <Link
+            to={`/my-events/${event.id}/edit`}
+            className={`inline-flex items-center gap-1.5 rounded text-sm font-medium text-slate-600 hover:text-slate-900 ${linkFocus}`}
+          >
+            <Pencil className="h-4 w-4" aria-hidden="true" />
+            Edit
+          </Link>
+        </div>
+      </div>
+    </article>
+  )
+}
