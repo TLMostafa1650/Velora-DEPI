@@ -1,22 +1,60 @@
-import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { CalendarPlus, Info, Plus, SearchX } from 'lucide-react'
 import { Button } from '../../../components/ui/Button'
+import { DeleteEventModal } from '../components/DeleteEventModal'
 import { EmptyState } from '../components/EmptyState'
 import { EventCard } from '../components/EventCard'
 import { EventFilters } from '../components/EventFilters'
 import { EventStats } from '../components/EventStats'
+import { Notice } from '../components/Notice'
 import { useMyEvents } from '../hooks/useMyEvents'
 import { useNow } from '../hooks/useNow'
+import { deleteEvent } from '../services/myEvents.service'
+import type { ManagedEvent } from '../types/managedEvent'
+import { readNotice } from '../utils/eventNotice'
+import type { EventNotice } from '../utils/eventNotice'
 import { DEFAULT_FILTERS, filterAndSortEvents, getEventStats } from '../utils/eventFilters'
 import type { EventFilterState } from '../utils/eventFilters'
 import { getEventStatus } from '../utils/eventStatus'
 
 export function MyEventsPage() {
   const navigate = useNavigate()
-  const { events, isLoading, error, reload } = useMyEvents()
+  const location = useLocation()
+  const { events, isLoading, error, reload, removeEvent } = useMyEvents()
   const now = useNow(60_000)
   const [filters, setFilters] = useState<EventFilterState>(DEFAULT_FILTERS)
+
+  // A message sent by the Create or Edit page. Read once, when the page first appears.
+  const [notice, setNotice] = useState<EventNotice | null>(() => readNotice(location.state))
+
+  const [pendingDelete, setPendingDelete] = useState<ManagedEvent | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
+  // A ref updates instantly, so a very fast double click cannot start two deletes.
+  const deleteInFlight = useRef(false)
+
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const shouldFocusHeading = useRef(false)
+
+  // Clear the navigation state once it has been read, so refreshing the page
+  // does not show "Event created" (or "Changes saved") a second time.
+  useEffect(() => {
+    if (readNotice(location.state)) {
+      navigate(`${location.pathname}${location.search}`, { replace: true, state: null })
+    }
+  }, [location.state, location.pathname, location.search, navigate])
+
+  // After a delete, the card that had focus no longer exists. Move focus to the
+  // page heading so keyboard and screen-reader users keep their place.
+  // No dependency array on purpose: it runs after every render but only acts
+  // when the delete handler has raised the flag.
+  useEffect(() => {
+    if (shouldFocusHeading.current) {
+      shouldFocusHeading.current = false
+      headingRef.current?.focus()
+    }
+  })
 
   const stats = useMemo(() => getEventStats(events, now), [events, now])
   const visibleEvents = useMemo(
@@ -35,6 +73,42 @@ export function MyEventsPage() {
 
   function goToCreate() {
     navigate('/my-events/new')
+  }
+
+  function openDeleteModal(event: ManagedEvent) {
+    setDeleteError(null)
+    setPendingDelete(event)
+  }
+
+  function closeDeleteModal() {
+    // The modal also ignores Esc, backdrop and button clicks while deleting.
+    if (!isDeleting) setPendingDelete(null)
+  }
+
+  async function handleConfirmDelete() {
+    if (!pendingDelete || deleteInFlight.current) return
+
+    deleteInFlight.current = true
+    setIsDeleting(true)
+    setDeleteError(null)
+
+    try {
+      await deleteEvent(pendingDelete.id)
+      // Only after the service succeeds do we update what the user sees.
+      removeEvent(pendingDelete.id)
+      setPendingDelete(null)
+      setNotice({ variant: 'success', message: 'Event deleted' })
+      shouldFocusHeading.current = true
+    } catch (caught) {
+      setDeleteError(
+        caught instanceof Error
+          ? caught.message
+          : 'We could not delete this event. Please try again.',
+      )
+    } finally {
+      deleteInFlight.current = false
+      setIsDeleting(false)
+    }
   }
 
   const createButton = (
@@ -113,7 +187,11 @@ export function MyEventsPage() {
           <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
             {visibleEvents.map((event) => (
               <li key={event.id}>
-                <EventCard event={event} status={getEventStatus(event, now)} />
+                <EventCard
+                  event={event}
+                  status={getEventStatus(event, now)}
+                  onDelete={openDeleteModal}
+                />
               </li>
             ))}
           </ul>
@@ -126,7 +204,13 @@ export function MyEventsPage() {
     <section className="space-y-8">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900">My events</h1>
+          <h1
+            ref={headingRef}
+            tabIndex={-1}
+            className="text-3xl font-bold text-slate-900 focus:outline-none"
+          >
+            My events
+          </h1>
           <p className="mt-1 text-slate-600">
             Create, edit and track the events you're organizing.
           </p>
@@ -135,7 +219,25 @@ export function MyEventsPage() {
         {events.length > 0 ? createButton : null}
       </header>
 
+      {notice ? (
+        <Notice variant={notice.variant} onDismiss={() => setNotice(null)}>
+          {notice.message}
+        </Notice>
+      ) : null}
+
       {renderContent()}
+
+      {pendingDelete ? (
+        <DeleteEventModal
+          eventTitle={pendingDelete.title}
+          isDeleting={isDeleting}
+          error={deleteError}
+          onConfirm={() => {
+            void handleConfirmDelete()
+          }}
+          onCancel={closeDeleteModal}
+        />
+      ) : null}
     </section>
   )
 }

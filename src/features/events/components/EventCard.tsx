@@ -1,4 +1,4 @@
-import { CalendarDays, Clock, MapPin, Pencil, Users } from 'lucide-react'
+import { CalendarDays, Clock, MapPin, Pencil, Trash2, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { EventStatus, ManagedEvent } from '../types/managedEvent'
 import { CATEGORY_ICONS } from '../utils/categoryIcons'
@@ -9,12 +9,13 @@ import { EventStatusBadge } from './EventStatusBadge'
 interface EventCardProps {
   event: ManagedEvent
   status: EventStatus
+  onDelete: (event: ManagedEvent) => void
 }
 
 const linkFocus =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2'
 
-export function EventCard({ event, status }: EventCardProps) {
+export function EventCard({ event, status, onDelete }: EventCardProps) {
   const CategoryIcon = CATEGORY_ICONS[event.category]
 
   return (
@@ -41,7 +42,7 @@ export function EventCard({ event, status }: EventCardProps) {
           </Link>
         </h3>
 
-        <ul className="mt-4 space-y-2 text-sm text-slate-600">
+        <ul className="mt-4 flex-1 space-y-2 text-sm text-slate-600">
           <li className="flex items-center gap-2">
             <CalendarDays className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
             <span>{formatEventDate(event.date)}</span>
@@ -60,20 +61,32 @@ export function EventCard({ event, status }: EventCardProps) {
           </li>
         </ul>
 
-        <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-4 mt-5">
+        <div className="mt-5 flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
           <Link
             to={`/my-events/${event.id}`}
             className={`rounded text-sm font-medium text-slate-900 hover:underline ${linkFocus}`}
           >
             View details
           </Link>
-          <Link
-            to={`/my-events/${event.id}/edit`}
-            className={`inline-flex items-center gap-1.5 rounded text-sm font-medium text-slate-600 hover:text-slate-900 ${linkFocus}`}
-          >
-            <Pencil className="h-4 w-4" aria-hidden="true" />
-            Edit
-          </Link>
+
+          <div className="flex items-center gap-4">
+            <Link
+              to={`/my-events/${event.id}/edit`}
+              className={`inline-flex items-center gap-1.5 rounded text-sm font-medium text-slate-600 hover:text-slate-900 ${linkFocus}`}
+            >
+              <Pencil className="h-4 w-4" aria-hidden="true" />
+              Edit
+            </Link>
+            <button
+              type="button"
+              onClick={() => onDelete(event)}
+              aria-label={`Delete ${event.title}`}
+              className={`inline-flex items-center gap-1.5 rounded text-sm font-medium text-slate-600 hover:text-red-600 ${linkFocus}`}
+            >
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
+              Delete
+            </button>
+          </div>
         </div>
       </div>
     </article>

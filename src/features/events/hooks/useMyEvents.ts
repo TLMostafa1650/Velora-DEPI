@@ -34,5 +34,10 @@ export function useMyEvents() {
     setReloadToken((token) => token + 1)
   }, [])
 
-  return { events, isLoading, error, reload }
+  /** Removes one event from the list in memory. Call it after the service delete succeeds. */
+  const removeEvent = useCallback((id: string) => {
+    setEvents((current) => current.filter((event) => event.id !== id))
+  }, [])
+
+  return { events, isLoading, error, reload, removeEvent }
 }
