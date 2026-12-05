@@ -1,5 +1,5 @@
-import { ArrowLeft } from 'lucide-react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
+import { BackLink } from '../components/BackLink'
 import { EventForm } from '../components/EventForm'
 import { createEvent } from '../services/myEvents.service'
 import type { EventInput } from '../types/managedEvent'
@@ -18,13 +18,7 @@ export function CreateEventPage() {
   return (
     <section className="space-y-8">
       <header>
-        <Link
-          to="/my-events"
-          className="inline-flex items-center gap-1.5 rounded text-sm font-medium text-slate-600 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Back to my events
-        </Link>
+        <BackLink />
         <h1 className="mt-4 text-3xl font-bold text-slate-900">Create event</h1>
         <p className="mt-1 text-slate-600">
           Add the details guests need: when it starts, where it is and how many can attend.
