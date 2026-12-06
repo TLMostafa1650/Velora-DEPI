@@ -18,6 +18,7 @@ import { CATEGORY_LABELS } from '../utils/eventCategories'
 import { formatEventDate, formatTimeRange } from '../utils/eventFormat'
 import { createNoticeState } from '../utils/eventNotice'
 import { getEventStatus } from '../utils/eventStatus'
+import { ScheduleTimeline } from '../components/ScheduleTimeline'
 
 interface DetailRowProps {
   icon: LucideIcon
@@ -134,7 +135,7 @@ function EventDetails({ event }: EventDetailsProps) {
           </dl>
         </section>
       </div>
-
+      <ScheduleTimeline event={event} now={now} />
       {isConfirmOpen ? (
         <DeleteEventModal
           eventTitle={event.title}
