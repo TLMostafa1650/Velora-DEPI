@@ -60,7 +60,6 @@ export function ScheduleTimeline({ event, now }: ScheduleTimelineProps) {
         variant="secondary"
         onClick={() => setDialog({ mode: 'add' })}
         disabled={isFull}
-        className="inline-flex items-center gap-2"
       >
         <Plus className="h-4 w-4" aria-hidden="true" />
         Add schedule item
@@ -76,7 +75,7 @@ export function ScheduleTimeline({ event, now }: ScheduleTimelineProps) {
   return (
     <section
       aria-labelledby="event-schedule"
-      className="rounded-2xl border border-slate-200 bg-white p-6"
+      className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
@@ -106,12 +105,12 @@ export function ScheduleTimeline({ event, now }: ScheduleTimelineProps) {
       ) : null}
 
       {entries.length === 0 ? (
-        <div className="mt-6 flex flex-col items-center rounded-xl border border-dashed border-slate-300 px-6 py-10 text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-600">
+        <div className="mt-6 flex animate-fade-in flex-col items-center rounded-xl border border-dashed border-slate-300 bg-slate-50/50 px-6 py-12 text-center">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-slate-600 shadow-sm ring-8 ring-slate-100">
             <CalendarClock className="h-6 w-6" aria-hidden="true" />
           </span>
-          <p className="mt-4 font-semibold text-slate-900">No schedule yet</p>
-          <p className="mt-1 max-w-sm text-sm text-slate-600">
+          <p className="mt-5 font-semibold text-slate-900">No schedule yet</p>
+          <p className="mt-1.5 max-w-sm text-sm text-slate-600">
             Add the moments guests should know about, like arrival, dinner or speeches.
           </p>
           <div className="mt-6">{addButton}</div>
@@ -122,6 +121,7 @@ export function ScheduleTimeline({ event, now }: ScheduleTimelineProps) {
             <ScheduleItemRow
               key={entry.item.id}
               entry={entry}
+              index={index}
               isLast={index === entries.length - 1}
               onEdit={(item) => setDialog({ mode: 'edit', item })}
               onRemove={(item) => {

@@ -1,7 +1,15 @@
-import { CalendarDays, Clock, MapPin, Pencil, Trash2, Users } from 'lucide-react'
+import {
+  CalendarDays,
+  CalendarX,
+  Clock,
+  Info,
+  MapPin,
+  Pencil,
+  Trash2,
+  Users,
+} from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { CalendarX, Info } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Button } from '../../../components/ui/Button'
 import { BackLink } from '../components/BackLink'
@@ -9,6 +17,7 @@ import { DeleteEventModal } from '../components/DeleteEventModal'
 import { EmptyState } from '../components/EmptyState'
 import { EventCountdown } from '../components/EventCountdown'
 import { EventStatusBadge } from '../components/EventStatusBadge'
+import { ScheduleTimeline } from '../components/ScheduleTimeline'
 import { useDeleteEvent } from '../hooks/useDeleteEvent'
 import { useMyEvent } from '../hooks/useMyEvent'
 import { useNow } from '../hooks/useNow'
@@ -18,7 +27,7 @@ import { CATEGORY_LABELS } from '../utils/eventCategories'
 import { formatEventDate, formatTimeRange } from '../utils/eventFormat'
 import { createNoticeState } from '../utils/eventNotice'
 import { getEventStatus } from '../utils/eventStatus'
-import { ScheduleTimeline } from '../components/ScheduleTimeline'
+import { staggerStyle } from '../utils/motion'
 
 interface DetailRowProps {
   icon: LucideIcon
@@ -29,7 +38,9 @@ interface DetailRowProps {
 function DetailRow({ icon: Icon, label, children }: DetailRowProps) {
   return (
     <div className="flex gap-3">
-      <Icon className="mt-0.5 h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
+        <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+      </span>
       <div className="min-w-0">
         <dt className="text-sm text-slate-500">{label}</dt>
         <dd className="mt-0.5 break-words font-medium text-slate-900">{children}</dd>
@@ -58,7 +69,10 @@ function EventDetails({ event }: EventDetailsProps) {
 
   return (
     <div className="space-y-8">
-      <div className="aspect-video overflow-hidden rounded-2xl bg-slate-100 sm:aspect-[21/9]">
+      <div
+        className="animate-fade-up aspect-video overflow-hidden rounded-2xl bg-slate-100 shadow-sm ring-1 ring-slate-900/5 sm:aspect-[21/9]"
+        style={staggerStyle(0)}
+      >
         {event.coverImage ? (
           <img
             src={event.coverImage}
@@ -66,43 +80,48 @@ function EventDetails({ event }: EventDetailsProps) {
             className="h-full w-full object-cover"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-slate-400">
-            <CategoryIcon className="h-14 w-14" aria-hidden="true" />
+          <div className="flex h-full w-full items-center justify-center">
+            <span className="flex h-20 w-20 items-center justify-center rounded-full bg-white text-slate-400 shadow-sm ring-8 ring-slate-50">
+              <CategoryIcon className="h-9 w-9" aria-hidden="true" />
+            </span>
           </div>
         )}
       </div>
 
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <header
+        className="animate-fade-up flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"
+        style={staggerStyle(1)}
+      >
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">
             <p className="text-sm font-medium text-slate-500">{CATEGORY_LABELS[event.category]}</p>
             <EventStatusBadge status={status} />
           </div>
-          <h1 className="mt-2 break-words text-3xl font-bold text-slate-900">{event.title}</h1>
+          <h1 className="mt-2 break-words text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+            {event.title}
+          </h1>
         </div>
 
         <div className="flex shrink-0 gap-3">
-          <Button
-            variant="secondary"
-            onClick={() => navigate(`/my-events/${event.id}/edit`)}
-            className="inline-flex items-center gap-2"
-          >
+          <Button variant="secondary" onClick={() => navigate(`/my-events/${event.id}/edit`)}>
             <Pencil className="h-4 w-4" aria-hidden="true" />
             Edit event
           </Button>
-          <Button variant="ghost" onClick={openConfirm} className="inline-flex items-center gap-2">
+          <Button variant="ghost" onClick={openConfirm}>
             <Trash2 className="h-4 w-4" aria-hidden="true" />
             Delete event
           </Button>
         </div>
       </header>
 
-      <EventCountdown event={event} now={now} />
+      <div className="animate-fade-up" style={staggerStyle(2)}>
+        <EventCountdown event={event} now={now} />
+      </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="animate-fade-up grid gap-6 lg:grid-cols-3" style={staggerStyle(3)}>
         <section
           aria-labelledby="event-about"
-          className="rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-2"
+          className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-2"
         >
           <h2 id="event-about" className="text-lg font-semibold text-slate-900">
             About this event
@@ -114,7 +133,7 @@ function EventDetails({ event }: EventDetailsProps) {
 
         <section
           aria-labelledby="event-details"
-          className="rounded-2xl border border-slate-200 bg-white p-6"
+          className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
         >
           <h2 id="event-details" className="text-lg font-semibold text-slate-900">
             Details
@@ -135,7 +154,11 @@ function EventDetails({ event }: EventDetailsProps) {
           </dl>
         </section>
       </div>
-      <ScheduleTimeline event={event} now={now} />
+
+      <div className="animate-fade-up" style={staggerStyle(4)}>
+        <ScheduleTimeline event={event} now={now} />
+      </div>
+
       {isConfirmOpen ? (
         <DeleteEventModal
           eventTitle={event.title}
@@ -160,10 +183,10 @@ export function EventDetailsPage() {
     switch (state.status) {
       case 'loading':
         return (
-          <div className="space-y-6" role="status" aria-label="Loading event">
-            <div className="aspect-video animate-none rounded-2xl bg-slate-100 motion-safe:animate-pulse sm:aspect-[21/9]" />
-            <div className="h-10 w-2/3 rounded-lg bg-slate-100 motion-safe:animate-pulse" />
-            <div className="h-40 rounded-2xl bg-slate-100 motion-safe:animate-pulse" />
+          <div className="space-y-6 motion-safe:animate-pulse" role="status" aria-label="Loading event">
+            <div className="aspect-video rounded-2xl bg-slate-100 sm:aspect-[21/9]" />
+            <div className="h-10 w-2/3 rounded-lg bg-slate-100" />
+            <div className="h-40 rounded-2xl bg-slate-100" />
           </div>
         )
 
@@ -199,7 +222,7 @@ export function EventDetailsPage() {
   }
 
   return (
-    <section className="space-y-8">
+    <section className="animate-page-in space-y-8">
       <BackLink />
       {renderContent()}
     </section>

@@ -4,6 +4,7 @@ import type { EventFormValues, EventInput } from '../types/managedEvent'
 import { CATEGORY_LABELS, EVENT_CATEGORIES, isEventCategory } from '../utils/eventCategories'
 import { toDateInputValue } from '../utils/eventStatus'
 import { getControlClass } from '../utils/formStyles'
+import { staggerStyle } from '../utils/motion'
 import { CoverImageInput } from './CoverImageInput'
 import { FormField } from './FormField'
 import { Notice } from './Notice'
@@ -17,7 +18,8 @@ interface EventFormProps {
   onCancel: () => void
 }
 
-const sectionClass = 'space-y-5 rounded-2xl border border-slate-200 bg-white p-6'
+const sectionClass =
+  'animate-fade-up space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm'
 
 export function EventForm({
   initialValues,
@@ -43,9 +45,10 @@ export function EventForm({
       onSubmit={(event) => {
         void handleSubmit(event)
       }}
+      aria-busy={isSubmitting}
       className="max-w-3xl space-y-6"
     >
-      <section className={sectionClass} aria-labelledby="form-basics">
+      <section className={sectionClass} style={staggerStyle(0)} aria-labelledby="form-basics">
         <h2 id="form-basics" className="text-lg font-semibold text-slate-900">
           Event basics
         </h2>
@@ -102,7 +105,7 @@ export function EventForm({
         </FormField>
       </section>
 
-      <section className={sectionClass} aria-labelledby="form-when-where">
+      <section className={sectionClass} style={staggerStyle(1)} aria-labelledby="form-when-where">
         <h2 id="form-when-where" className="text-lg font-semibold text-slate-900">
           When and where
         </h2>
@@ -187,7 +190,7 @@ export function EventForm({
         </div>
       </section>
 
-      <section className={sectionClass} aria-labelledby="form-cover">
+      <section className={sectionClass} style={staggerStyle(2)} aria-labelledby="form-cover">
         <h2 id="form-cover" className="text-lg font-semibold text-slate-900">
           Cover image
         </h2>
@@ -203,7 +206,7 @@ export function EventForm({
         <Button type="button" variant="secondary" onClick={onCancel} disabled={isSubmitting}>
           Cancel
         </Button>
-        <Button type="submit" disabled={isSubmitting}>
+        <Button type="submit" isLoading={isSubmitting}>
           {isSubmitting ? 'Saving…' : submitLabel}
         </Button>
       </div>

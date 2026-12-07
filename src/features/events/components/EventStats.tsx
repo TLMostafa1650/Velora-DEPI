@@ -1,5 +1,6 @@
 import type { EventStatus } from '../types/managedEvent'
 import type { EventStats as EventStatsData } from '../utils/eventFilters'
+import { staggerStyle } from '../utils/motion'
 
 type StatusFilter = EventStatus | 'all'
 
@@ -29,9 +30,9 @@ export function EventStats({ stats, activeStatus, onSelect }: EventStatsProps) {
       role="group"
       aria-label="Filter events by status"
       // gap-px on a slate-200 background draws the dividers between segments.
-      className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 sm:grid-cols-4"
+      className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 shadow-sm sm:grid-cols-4"
     >
-      {SEGMENTS.map((segment) => {
+      {SEGMENTS.map((segment, index) => {
         const isActive = activeStatus === segment.value
 
         return (
@@ -40,15 +41,18 @@ export function EventStats({ stats, activeStatus, onSelect }: EventStatsProps) {
             type="button"
             aria-pressed={isActive}
             onClick={() => onSelect(segment.value)}
-            className={`p-5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-500 ${
-              isActive ? 'bg-slate-900 text-white' : 'bg-white text-slate-900 hover:bg-slate-50'
+            style={staggerStyle(index)}
+            className={`animate-fade-up p-5 text-left transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-500 ${
+              isActive
+                ? 'bg-slate-900 text-white'
+                : 'bg-white text-slate-900 hover:bg-slate-50 active:bg-slate-100'
             }`}
           >
             <span className="block text-3xl font-semibold tabular-nums">
               {stats[segment.countKey]}
             </span>
             <span
-              className={`mt-1 flex items-center gap-2 text-sm ${
+              className={`mt-1 flex items-center gap-2 text-sm transition-colors duration-200 ${
                 isActive ? 'text-slate-300' : 'text-slate-500'
               }`}
             >

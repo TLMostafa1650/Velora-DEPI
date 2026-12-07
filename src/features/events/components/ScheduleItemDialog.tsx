@@ -124,7 +124,7 @@ export function ScheduleItemDialog({
       ref={dialogRef}
       aria-labelledby="schedule-dialog-title"
       onCancel={handleDialogCancel}
-      className="max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-xl backdrop:bg-slate-900/50"
+      className="max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] max-w-lg animate-dialog-in overflow-y-auto rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-xl backdrop:animate-fade-in backdrop:bg-slate-900/50"
     >
       <form
         noValidate
@@ -219,7 +219,7 @@ export function ScheduleItemDialog({
           <Button type="button" variant="secondary" onClick={onCancel} disabled={isSubmitting}>
             Cancel
           </Button>
-          <Button type="submit" disabled={isSubmitting}>
+          <Button type="submit" isLoading={isSubmitting}>
             {isSubmitting ? 'Saving…' : submitLabel}
           </Button>
         </div>

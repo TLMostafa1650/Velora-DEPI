@@ -53,7 +53,7 @@ export function DeleteEventModal({
       aria-describedby="delete-event-description"
       onCancel={handleDialogCancel}
       onClick={handleDialogClick}
-      className="w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-xl backdrop:bg-slate-900/50"
+      className="w-[calc(100%-2rem)] max-w-md animate-dialog-in rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-xl backdrop:animate-fade-in backdrop:bg-slate-900/50"
     >
       <div className="p-6">
         <div className="flex items-start gap-4">
@@ -71,7 +71,7 @@ export function DeleteEventModal({
         </div>
 
         {error ? (
-          <p role="alert" className="mt-4 text-sm font-medium text-red-600">
+          <p role="alert" className="mt-4 animate-fade-in text-sm font-medium text-red-600">
             {error}
           </p>
         ) : null}
@@ -80,7 +80,7 @@ export function DeleteEventModal({
           <Button type="button" variant="secondary" onClick={onCancel} disabled={isDeleting}>
             Cancel
           </Button>
-          <Button type="button" variant="danger" onClick={onConfirm} disabled={isDeleting}>
+          <Button type="button" variant="danger" onClick={onConfirm} isLoading={isDeleting}>
             {isDeleting ? 'Deleting…' : 'Delete event'}
           </Button>
         </div>

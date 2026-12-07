@@ -28,7 +28,12 @@ export function FormField({ id, label, error, hint, optional = false, children }
 
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-slate-900">
+      <label
+        htmlFor={id}
+        className={`mb-1.5 block text-sm font-medium transition-colors duration-150 ${
+          error ? 'text-red-700' : 'text-slate-900'
+        }`}
+      >
         {label}
         {optional ? <span className="font-normal text-slate-500"> (optional)</span> : null}
       </label>
@@ -39,7 +44,12 @@ export function FormField({ id, label, error, hint, optional = false, children }
         </p>
       ) : null}
       {error ? (
-        <p id={errorId} className="mt-1.5 text-sm font-medium text-red-600">
+        // key={error}: a new message fades in again instead of swapping silently.
+        <p
+          key={error}
+          id={errorId}
+          className="mt-1.5 animate-fade-in text-sm font-medium text-red-600"
+        >
           {error}
         </p>
       ) : null}

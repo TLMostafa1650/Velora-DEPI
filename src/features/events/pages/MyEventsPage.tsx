@@ -17,6 +17,7 @@ import type { EventNotice } from '../utils/eventNotice'
 import { DEFAULT_FILTERS, filterAndSortEvents, getEventStats } from '../utils/eventFilters'
 import type { EventFilterState } from '../utils/eventFilters'
 import { getEventStatus } from '../utils/eventStatus'
+import { staggerStyle } from '../utils/motion'
 
 export function MyEventsPage() {
   const navigate = useNavigate()
@@ -129,8 +130,16 @@ export function MyEventsPage() {
           {[0, 1, 2].map((item) => (
             <div
               key={item}
-              className="h-80 rounded-2xl bg-slate-100 motion-safe:animate-pulse"
-            />
+              className="overflow-hidden rounded-2xl border border-slate-200 bg-white motion-safe:animate-pulse"
+            >
+              <div className="aspect-video bg-slate-100" />
+              <div className="space-y-3 p-5">
+                <div className="h-3 w-1/4 rounded bg-slate-100" />
+                <div className="h-5 w-3/4 rounded bg-slate-100" />
+                <div className="h-3 w-full rounded bg-slate-100" />
+                <div className="h-3 w-2/3 rounded bg-slate-100" />
+              </div>
+            </div>
           ))}
         </div>
       )
@@ -185,8 +194,8 @@ export function MyEventsPage() {
           </EmptyState>
         ) : (
           <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-            {visibleEvents.map((event) => (
-              <li key={event.id}>
+            {visibleEvents.map((event, index) => (
+              <li key={event.id} className="animate-fade-up" style={staggerStyle(index)}>
                 <EventCard
                   event={event}
                   status={getEventStatus(event, now)}
@@ -201,7 +210,7 @@ export function MyEventsPage() {
   }
 
   return (
-    <section className="space-y-8">
+    <section className="animate-page-in space-y-8">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1

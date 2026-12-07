@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
-import { ImagePlus, Trash2 } from 'lucide-react'
+import { ImagePlus, Loader2, Trash2 } from 'lucide-react'
 import { Button } from '../../../components/ui/Button'
 import { processCoverImage } from '../utils/imageUpload'
 
@@ -42,15 +42,24 @@ export function CoverImageInput({ value, onChange }: CoverImageInputProps) {
         Cover image <span className="font-normal text-slate-500">(optional)</span>
       </legend>
 
-      <div className="aspect-video max-w-md overflow-hidden rounded-xl border border-dashed border-slate-300 bg-slate-50">
-        {value ? (
-          <img src={value} alt="Cover preview" className="h-full w-full object-cover" />
-        ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-slate-400">
-            <ImagePlus className="h-8 w-8" aria-hidden="true" />
-            <span className="text-sm">No cover image yet</span>
+      <div className="relative aspect-video max-w-md overflow-hidden rounded-xl border border-dashed border-slate-300 bg-slate-50 transition-colors duration-200 hover:border-slate-400">
+        {/* key: swapping between "no image" and "image" fades the new content in. */}
+        <div key={value ? 'image' : 'empty'} className="h-full w-full animate-fade-in">
+          {value ? (
+            <img src={value} alt="Cover preview" className="h-full w-full object-cover" />
+          ) : (
+            <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-slate-400">
+              <ImagePlus className="h-8 w-8" aria-hidden="true" />
+              <span className="text-sm">No cover image yet</span>
+            </div>
+          )}
+        </div>
+
+        {isProcessing ? (
+          <div className="absolute inset-0 flex animate-fade-in items-center justify-center bg-white/70">
+            <Loader2 className="h-6 w-6 animate-spin text-slate-600" aria-hidden="true" />
           </div>
-        )}
+        ) : null}
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -68,20 +77,14 @@ export function CoverImageInput({ value, onChange }: CoverImageInputProps) {
         <Button
           type="button"
           variant="secondary"
-          disabled={isProcessing}
+          isLoading={isProcessing}
           onClick={() => fileInputRef.current?.click()}
-          className="inline-flex items-center gap-2"
         >
-          <ImagePlus className="h-4 w-4" aria-hidden="true" />
+          {isProcessing ? null : <ImagePlus className="h-4 w-4" aria-hidden="true" />}
           {isProcessing ? 'Processing…' : value ? 'Replace image' : 'Upload image'}
         </Button>
         {value ? (
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={handleRemove}
-            className="inline-flex items-center gap-2"
-          >
+          <Button type="button" variant="ghost" onClick={handleRemove} disabled={isProcessing}>
             <Trash2 className="h-4 w-4" aria-hidden="true" />
             Remove
           </Button>
@@ -92,7 +95,7 @@ export function CoverImageInput({ value, onChange }: CoverImageInputProps) {
         JPEG, PNG or WebP, up to 8 MB. We resize it automatically.
       </p>
       {error ? (
-        <p role="alert" className="mt-1.5 text-sm font-medium text-red-600">
+        <p role="alert" className="mt-1.5 animate-fade-in text-sm font-medium text-red-600">
           {error}
         </p>
       ) : null}

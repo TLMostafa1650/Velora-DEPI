@@ -10,7 +10,7 @@ const SORT_OPTIONS: { value: SortOrder; label: string }[] = [
 ]
 
 const controlClass =
-  'h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900'
+  'h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 transition duration-150 hover:border-slate-400 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10'
 
 interface EventFiltersProps {
   filters: EventFilterState
@@ -31,12 +31,12 @@ export function EventFilters({ filters, onChange, onClear }: EventFiltersProps) 
 
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-      <div className="relative flex-1">
+      <div className="group relative flex-1">
         <label htmlFor="event-search" className="sr-only">
           Search events by title
         </label>
         <Search
-          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 transition-colors duration-150 group-focus-within:text-slate-700"
           aria-hidden="true"
         />
         <input
@@ -87,7 +87,7 @@ export function EventFilters({ filters, onChange, onClear }: EventFiltersProps) 
       </div>
 
       {hasActiveFilters(filters) ? (
-        <Button variant="ghost" onClick={onClear} className="inline-flex items-center gap-1.5">
+        <Button variant="ghost" onClick={onClear} className="animate-fade-in">
           <X className="h-4 w-4" aria-hidden="true" />
           Clear filters
         </Button>

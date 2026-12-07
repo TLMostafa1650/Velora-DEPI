@@ -16,7 +16,7 @@ export function CreateEventPage() {
   }
 
   return (
-    <section className="space-y-8">
+    <section className="animate-page-in space-y-8">
       <header>
         <BackLink />
         <h1 className="mt-4 text-3xl font-bold text-slate-900">Create event</h1>
