@@ -80,7 +80,7 @@ export function DeleteEventModal({
           <Button type="button" variant="secondary" onClick={onCancel} disabled={isDeleting}>
             Cancel
           </Button>
-          <Button type="button" variant="danger" onClick={onConfirm} isLoading={isDeleting}>
+          <Button type="button" variant="danger" onClick={onConfirm} loading={isDeleting}>
             {isDeleting ? 'Deleting…' : 'Delete event'}
           </Button>
         </div>

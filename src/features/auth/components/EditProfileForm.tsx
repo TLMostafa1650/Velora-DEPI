@@ -22,11 +22,9 @@ interface EditProfileFormProps {
   onSubmittingChange?: (submitting: boolean) => void
 }
 
-/** Renders only the form; the surrounding modal supplies Cancel and Save buttons (`form={EDIT_PROFILE_FORM_ID}`). */
 export function EditProfileForm({ user, onSaved, onSubmittingChange }: EditProfileFormProps) {
   const { updateProfile } = useAuth()
   const fileInput = useRef<HTMLInputElement>(null)
-  // `undefined` = unchanged, `null` = removed, string = new image.
   const [avatar, setAvatar] = useState<string | null | undefined>(undefined)
   const [photoError, setPhotoError] = useState<string | null>(null)
   const [submitError, setSubmitError] = useState<string | null>(null)

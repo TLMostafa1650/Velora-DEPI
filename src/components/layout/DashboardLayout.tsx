@@ -9,10 +9,7 @@ import { Avatar } from '../ui/Avatar'
 import { Button } from '../ui/Button'
 import { Sidebar } from './Sidebar'
 
-/**
- * Shell for every customer dashboard page. Teammates add pages as children of the
- * `/dashboard` route in `app/router.tsx`; the sidebar and chrome stay untouched.
- */
+
 export function DashboardLayout({ items = dashboardNav }: { items?: DashboardNavItem[] }) {
   const { user } = useAuth()
   const logout = useLogout()

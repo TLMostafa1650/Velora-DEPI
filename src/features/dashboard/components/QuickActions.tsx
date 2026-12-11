@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Card } from '../../../components/cards/Card'
 
 const actions = [
-  { label: 'Plan a new event', to: '/dashboard/events', icon: CalendarPlus },
+  { label: 'Plan a new event', to: '/my-events/new', icon: CalendarPlus },
   { label: 'Find services', to: '/services', icon: Store },
   { label: 'Explore event ideas', to: '/events', icon: Compass },
   { label: 'Update your profile', to: '/dashboard/profile', icon: UserRound },

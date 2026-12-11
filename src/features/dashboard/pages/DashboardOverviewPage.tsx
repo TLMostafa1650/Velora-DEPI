@@ -20,7 +20,6 @@ export function DashboardOverviewPage() {
   const userId = user?.id
   const [state, setState] = useState<LoadState>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
-  // Accounts created in the last couple of minutes get a one-off welcome note.
   const [isNewAccount] = useState(() => (user ? Date.now() - new Date(user.createdAt).getTime() < 120_000 : false))
 
   useEffect(() => {
@@ -70,14 +69,15 @@ function Overview({ summary }: { summary: DashboardSummary }) {
   const upcoming = summary.events
     .filter((event) => daysUntil(event.eventDate) >= 0)
     .sort((a, b) => a.eventDate.localeCompare(b.eventDate))
-  const pending = summary.bookings.filter((booking) => booking.status === 'pending').length
+  const activeBookings = summary.bookings.filter((booking) => booking.status !== 'cancelled')
+  const pending = activeBookings.filter((booking) => booking.status === 'pending').length
 
   return (
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-3">
         <SummaryCard icon={CalendarHeart} label="My events" value={summary.events.length} detail={summary.events.length ? 'Events you are planning' : 'Nothing planned yet'} />
         <SummaryCard icon={CalendarCheck} label="Upcoming events" value={upcoming.length} detail={upcoming.length ? `Next: ${formatDate(upcoming[0].eventDate)}` : 'No dates ahead'} />
-        <SummaryCard icon={Ticket} label="My bookings" value={summary.bookings.length} detail={pending ? `${pending} awaiting confirmation` : 'No bookings waiting'} />
+        <SummaryCard icon={Ticket} label="My bookings" value={activeBookings.length} detail={pending ? `${pending} awaiting confirmation` : 'No bookings waiting'} />
       </div>
       <div className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <UpcomingEvents events={upcoming.slice(0, 3)} />
