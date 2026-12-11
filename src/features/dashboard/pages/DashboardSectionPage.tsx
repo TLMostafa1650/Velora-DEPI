@@ -7,14 +7,9 @@ interface DashboardSectionPageProps {
   title: string
   description: string
   icon: LucideIcon
-  /** Name of the feature that will fill this section, shown to the team. */
   feature: string
 }
 
-/**
- * Temporary stand-in for dashboard sections owned by other features. To integrate,
- * replace the matching element in `app/router.tsx` with the real page component.
- */
 export function DashboardSectionPage({ title, description, icon, feature }: DashboardSectionPageProps) {
   return (
     <>

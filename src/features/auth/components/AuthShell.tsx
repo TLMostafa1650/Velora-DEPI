@@ -5,11 +5,10 @@ interface AuthShellProps {
   title: string
   subtitle: string
   children: ReactNode
-  /** Secondary line under the form, e.g. a link to the other auth page. */
   footer?: ReactNode
 }
 
-// Small lights strung along the arch, like a wedding canopy.
+
 const LIGHTS = Array.from({ length: 11 }, (_, index) => {
   const angle = Math.PI + (index / 10) * Math.PI
   return { x: 160 + 120 * Math.cos(angle), y: 170 + 120 * Math.sin(angle) }

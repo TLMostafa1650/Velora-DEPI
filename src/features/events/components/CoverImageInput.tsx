@@ -77,7 +77,7 @@ export function CoverImageInput({ value, onChange }: CoverImageInputProps) {
         <Button
           type="button"
           variant="secondary"
-          isLoading={isProcessing}
+          loading={isProcessing}
           onClick={() => fileInputRef.current?.click()}
         >
           {isProcessing ? null : <ImagePlus className="h-4 w-4" aria-hidden="true" />}
