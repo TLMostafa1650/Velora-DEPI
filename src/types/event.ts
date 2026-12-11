@@ -4,6 +4,7 @@ export type EventCategory =
   | 'graduation'
   | 'engagement'
   | 'corporate'
+  | 'baby_shower'
 
 export interface Event {
   id: string
