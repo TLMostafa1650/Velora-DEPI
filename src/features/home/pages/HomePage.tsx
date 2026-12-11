@@ -14,6 +14,7 @@ export function HomePage() {
       <div className="mt-8 flex justify-center gap-3">
         <Link to="/events"><Button>Explore events</Button></Link>
         <Link to="/services"><Button variant="secondary">Browse services</Button></Link>
+        <Link to="/templates"><Button variant="secondary">View templates</Button></Link>
       </div>
     </section>
   )
