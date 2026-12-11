@@ -1,22 +1,35 @@
+import { LoaderCircle } from 'lucide-react'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import { buttonStyles } from './buttonStyles'
+import type { ButtonSize, ButtonVariant } from './buttonStyles'
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   children: ReactNode
-  variant?: 'primary' | 'secondary' | 'ghost'
+  variant?: ButtonVariant
+  size?: ButtonSize
+  /** Shows a spinner and disables the button while an action is running. */
+  loading?: boolean
+  fullWidth?: boolean
 }
 
-const variants = {
-  primary: 'bg-slate-900 text-white hover:bg-slate-700',
-  secondary: 'border border-slate-300 bg-white text-slate-900 hover:bg-slate-50',
-  ghost: 'text-slate-700 hover:bg-slate-100',
-}
-
-export function Button({ children, variant = 'primary', className = '', ...props }: ButtonProps) {
+export function Button({
+  children,
+  variant = 'primary',
+  size = 'md',
+  loading = false,
+  fullWidth,
+  className = '',
+  disabled,
+  ...props
+}: ButtonProps) {
   return (
     <button
-      className={`rounded-lg px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${className}`}
+      className={buttonStyles({ variant, size, fullWidth, className })}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       {...props}
     >
+      {loading && <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />}
       {children}
     </button>
   )
