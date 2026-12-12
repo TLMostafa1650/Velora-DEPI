@@ -12,6 +12,8 @@ npm install
 npm run dev
 ```
 
+Other scripts: `npm run build`, `npm run lint`, `npm test` (Vitest: filters, booking rules, mock services and the main UI flows).
+
 ## Team rules
 - `main`: stable/demo-ready code
 - `develop`: integration branch
